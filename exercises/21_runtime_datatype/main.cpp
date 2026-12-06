@@ -1,5 +1,6 @@
 ﻿#include "../exercise.h"
 #include <cmath>
+#include <type_traits>
 
 enum class DataType {
     Float,
@@ -18,13 +19,25 @@ struct TaggedUnion {
 };
 
 // TODO: 将这个函数模板化用于 sigmoid_dyn
-float sigmoid(float x) {
+template<typename T>
+T sigmoid(T x) {
+    static_assert(std::is_floating_point_v<T>);
     return 1 / (1 + std::exp(-x));
 }
 
-TaggedUnion sigmoid_dyn(TaggedUnion x) {
+TaggedUnion sigmoid_dyn(const TaggedUnion x) {
     TaggedUnion ans{x.type};
     // TODO: 根据 type 调用 sigmoid
+    switch (ans.type) {
+        case DataType::Float: {
+            ans.f = sigmoid(x.f);
+            break;
+        }
+        case DataType::Double: {
+            ans.d = sigmoid(x.d);
+            break;
+        }
+    }
     return ans;
 }
 
