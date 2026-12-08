@@ -7,10 +7,16 @@ template<unsigned int N, class T>
 struct Tensor {
     unsigned int shape[N];
     T *data;
+    static_assert(std::is_arithmetic_v<T> || std::is_same_v<T, bool>);
 
     Tensor(unsigned int const shape_[N]) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (auto i = 0u; i < N; ++i) {
+            size *= shape_[i];
+            shape[i] = shape_[i];
+            std::cout << shape_[i] << ' ' << shape[i] << "\n";
+        }
         data = new T[size];
         std::memset(data, 0, size * sizeof(T));
     }
@@ -35,6 +41,7 @@ private:
         for (unsigned int i = 0; i < N; ++i) {
             ASSERT(indices[i] < shape[i], "Invalid index");
             // TODO: 计算 index
+            index = indices[i] + index * shape[i];
         }
         return index;
     }

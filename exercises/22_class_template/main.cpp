@@ -24,7 +24,6 @@ struct Tensor4D {
     Tensor4D(Tensor4D const &) = delete;
     Tensor4D(Tensor4D &&) noexcept = delete;
 
-#define COUT_4(idx) "[" << idx[0] << "," << idx[1] << "," << idx[2] << "," << idx[3] << "]"
     // 这个加法需要支持“单向广播”。
     // 具体来说，`others` 可以具有与 `this` 不同的形状，形状不同的维度长度必须为 1。
     // `others` 长度为 1 但 `this` 长度不为 1 的维度将发生广播计算。
@@ -32,7 +31,6 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
-        std::cout << "<=========>\nshape: " << COUT_4(shape) << " vs " << COUT_4(others.shape) << "\n";
         for (int i = 0; i < shape[0] * shape[1] * shape[2] * shape[3]; ++i) {
 
             #define SHOULD_BROADCAST(d) (others.shape[d] == 1 && shape[d] != 1)
@@ -41,9 +39,8 @@ struct Tensor4D {
                 idx[d] = (t % shape[d]); \
                 t /= shape[d];
 
-            #define PROCESS_OTHERS_IDX(d)                                                                     \
-                others_idx += idx[d] * (SHOULD_BROADCAST(d) ? 0 : t);                                         \
-                std::cout << d << (SHOULD_BROADCAST(d) ? "!" : " ") << ' ' << t << ' ' << others_idx << "\n"; \
+            #define PROCESS_OTHERS_IDX(d)                             \
+                others_idx += idx[d] * (SHOULD_BROADCAST(d) ? 0 : t); \
                 t *= (SHOULD_BROADCAST(d) ? 1 : shape[d]);
 
 
@@ -59,8 +56,11 @@ struct Tensor4D {
             PROCESS_OTHERS_IDX(2);
             PROCESS_OTHERS_IDX(1);
             PROCESS_OTHERS_IDX(0);
-            std::cout << "i: " << i << ", idx: " << COUT_4(idx) << ", others_idx: " << others_idx << "\n";
             data[i] += others.data[others_idx];
+
+            #undef SHOULD_BROADCAST
+            #undef PROCESS_IDX
+            #undef PROCESS_OTHERS_IDX
         }
         return *this;
     }
