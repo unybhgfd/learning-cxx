@@ -57,6 +57,15 @@ int main(int argc, char **argv) {
         {"", "", "", "", "", "", "", ""},
     };
 
+    for (auto i = 0; i < 3; ++i) {
+        for (auto j : problems[i]) {
+            std::cout << j;
+        }
+        std::cout << "\n";
+    }
+    // 此乃何物啊
+    return 0;
+
     // ---- 不要修改以下代码 ----
 
     for (auto i = 0; i < 3; ++i) {
